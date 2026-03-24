@@ -22,16 +22,31 @@ npm run preview      # Preview production build
 
 - **Framework:** React 19 with Vite
 - **Entry Point:** `src/main.jsx` - renders App component
-- **Main Component:** `src/App.jsx` - single-file application containing all logic
 - **Styling:** Plain CSS (`src/App.css`, `src/index.css`)
 - **No backend** - all data stored in component state
 
+### Component Structure
+
+```
+App (root component, manages shared transactions state)
+├── Summary (displays income/expenses/balance cards)
+├── TransactionForm (form for adding new transactions)
+└── TransactionList (table with filtering controls)
+```
+
+**Component Responsibilities:**
+- `App.jsx` - Manages the `transactions` array state and provides callback to child components
+- `Summary.jsx` - Calculates and displays totals (totalIncome, totalExpenses, balance) from transactions prop
+- `TransactionForm.jsx` - Manages local form state (description, amount, type, category), calls onAddTransaction callback
+- `TransactionList.jsx` - Manages local filter state (filterType, filterCategory), displays filtered transactions
+
 ### State Management
 
-All state is managed within the App component using `useState`:
-- `transactions` array holds all transaction objects
-- Form state for adding new transactions (description, amount, type, category)
-- Filter state for filtering displayed transactions
+State is distributed across components:
+- **App:** `transactions` array (shared data)
+- **TransactionForm:** Form input state (description, amount, type, category)
+- **TransactionList:** Filter state (filterType, filterCategory)
+- **Summary:** No state, calculates values from props
 
 ### Transaction Structure
 
@@ -39,7 +54,7 @@ All state is managed within the App component using `useState`:
 {
   id: number,
   description: string,
-  amount: string,      // Note: stored as string, not number
+  amount: number,      // Stored as number
   type: "income" | "expense",
   category: string,
   date: string         // ISO date format (YYYY-MM-DD)
@@ -60,7 +75,7 @@ Uses flat config (`eslint.config.js`) with:
 
 ## Key Implementation Details
 
-- Calculations (totalIncome, totalExpenses, balance) computed on every render from transactions array
-- Transaction amounts are stored as strings but used in arithmetic operations (implicit coercion)
+- Calculations (totalIncome, totalExpenses, balance) are performed in Summary component on every render
+- Transaction amounts are stored as numbers
 - No persistent storage - data resets on page refresh
-- Single component architecture - no component decomposition
+- Component decomposition: form and list manage their own local state, App manages shared transactions array
